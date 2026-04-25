@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local editor state
+.DS_Store
+.vscode/
+.idea/
+
+# Codex / shell state
+.codex/
+.npm/
+logs/
+features/
+
+# Large data artifacts
+*.pt
+*.bin
+*.safetensors
+*.msgpack
+*.onnx
+*.h5
+*.sqlite
+*.tar
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.webp
+
+# Dataset outputs and raw assets
+raw/
+processed/
+images/
+
+# Temp files
+*.log
+tmp/
+temp/
