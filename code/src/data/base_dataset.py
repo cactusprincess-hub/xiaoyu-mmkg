@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, List, Optional, Sequence, Tuple
 
@@ -46,6 +46,7 @@ class GraphFeatureData:
     node_ids: List[str]
     text_ids: List[str]
     image_ids: List[str]
+    metadata: dict[str, Any] = field(default_factory=dict)
     schema_version: int = 2
 
 
@@ -150,6 +151,7 @@ class UniGraph(ABC):
             node_ids=[entity.graph_id for entity in entities],
             text_ids=[entity.text_id or "" for entity in entities],
             image_ids=[entity.image_id or "" for entity in entities],
+            metadata=self.build_metadata(),
         )
         torch.save(data, self.processed_path)
         print(f"Saved processed features to {self.processed_path}")
@@ -165,6 +167,9 @@ class UniGraph(ABC):
     @abstractmethod
     def read_raw_images(self, entities: Sequence[EntityRecord]) -> List[Any]:
         pass
+
+    def build_metadata(self) -> dict[str, Any]:
+        return dict(getattr(self, "_graph_metadata", {}))
 
     def encode_texts(self, raw_texts: Sequence[Any]) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         text_views = self._normalize_text_views(raw_texts)
@@ -371,6 +376,7 @@ class UniGraph(ABC):
             node_ids=getattr(data, "node_ids", [entity.graph_id for entity in entities]),
             text_ids=getattr(data, "text_ids", [entity.text_id or "" for entity in entities]),
             image_ids=getattr(data, "image_ids", [entity.image_id or "" for entity in entities]),
+            metadata=getattr(data, "metadata", {}),
         )
 
     def compute_text_token_stats(self, raw_texts: Sequence[Any]) -> Tuple[torch.Tensor, torch.Tensor]:
